@@ -26,6 +26,9 @@ const skillIcons = {
   "JavaScript": "javascript/javascript-original", "React": "react/react-original", "Node.js/Express": "nodejs/nodejs-original",
   "MongoDB": "mongodb/mongodb-original", "Git": "git/git-original", "Docker": "docker/docker-original", "CMake": "cmake/cmake-original",
   "Linux": "linux/linux-original", "Grafana": "grafana/grafana-original",
+  "Flask": "flask/flask-original", "PostgreSQL": "postgresql/postgresql-original",
+  "AWS": "amazonwebservices/amazonwebservices-original-wordmark", "Terraform": "terraform/terraform-original",
+  "CloudWatch": "t:chart-line",
   "REST APIs": "t:api", "JWT": "t:key", "OOP": "t:box-model-2", "Data Structures & Algorithms": "t:binary-tree",
   "Machine Learning": "t:brain",
   "Neural networks": "t:topology-star-3", "Claude Code": "t:sparkles", "AI-assisted dev": "t:robot",
@@ -35,9 +38,11 @@ const skillIcon = (name) => {
   const k = skillIcons[name] || "t:code";
   return k.startsWith("t:") ? `${TABLER}${k.slice(2)}.svg` : `${DEVICON}${k}.svg`;
 };
+// logos drawn in near-black, turned light in the dark theme (see .skill-icon.dark-logo in style.css)
+const darkLogos = new Set(["Flask", "AWS"]);
 const skillIconHTML = (name) => (skillIcons[name] || "t:").startsWith("t:")
   ? `<span class="skill-icon" style="--glyph:url('${skillIcon(name)}')" aria-hidden="true"></span>`
-  : `<img class="skill-icon logo" src="${skillIcon(name)}" alt="" loading="lazy" decoding="async">`;
+  : `<img class="skill-icon logo${darkLogos.has(name) ? " dark-logo" : ""}" src="${skillIcon(name)}" alt="" loading="lazy" decoding="async">`;
 const chips = (items) => `<div class="chips">${items.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>`;
 // muted looping demo clip; started from JS (see startDemoVideos) since mobile browsers often ignore autoplay
 const demoVideo = (v, title, onPage = false, attrs = "") => `

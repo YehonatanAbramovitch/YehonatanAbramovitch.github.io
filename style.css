@@ -242,6 +242,7 @@ section { padding: 90px 0; }
 }
 /* tech logos keep their own brand colors (an <img>, not a tinted mask) */
 .skill-icon.logo { background: none; -webkit-mask: none; mask: none; object-fit: contain; }
+:root[data-theme="dark"] .skill-icon.dark-logo { filter: invert(1) hue-rotate(180deg); }
 @media (hover: hover) and (pointer: fine) {
   .skill:hover { transform: translateY(-3px); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
   .skill:hover .skill-icon { transform: rotate(-8deg) scale(1.12); }
