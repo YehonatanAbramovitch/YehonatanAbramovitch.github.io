@@ -17,13 +17,14 @@ const SITE = {
   about: [
     "I'm a Computer Science student at Bar-Ilan University who enjoys the entire process of building software - from designing the architecture and writing the code to debugging problems and figuring out how to make things work better.",
     "Alongside my studies, I work as a NOC Analyst at WeCom, monitoring live telecom systems, investigating alerts, and troubleshooting network incidents. This experience has taught me the importance of reliability, attention to detail, and staying focused when solving problems under pressure.",
-    "My projects range from a full-stack email application with a C++ Bloom Filter component to a Java arcade game built using object-oriented design principles. Before university, I served as a Sergeant in the Artillery Corps' C4I unit, working with encrypted communication systems.",
+    "My projects range from a full-stack email application with a C++ Bloom Filter component and a Java arcade game built using object-oriented design principles, to a reinforcement-learning elevator controller with a live browser lab and a phishing email detector deployed on AWS with Terraform, load balancing and CloudWatch monitoring. Before university, I served as a Sergeant in the Artillery Corps' C4I unit, working with encrypted communication systems.",
     "I'm always curious about how things work, eager to learn new technologies, and motivated by challenging problems. I'm looking for an opportunity to contribute to meaningful projects and continue growing as a software developer.",
   ],
 
   skills: {
     "Languages": ["Python", "C++", "C", "Java", "JavaScript"],
-    "Software & Web": ["React", "Node.js/Express", "REST APIs", "MongoDB", "JWT", "OOP"],
+    "Software & Web": ["React", "Node.js/Express", "Flask", "REST APIs", "MongoDB", "PostgreSQL", "JWT", "OOP"],
+    "Cloud & Infrastructure": ["AWS (EC2, ALB, RDS, S3, IAM)", "Terraform", "CloudWatch"],
     "Development": ["Data Structures & Algorithms", "Git", "Docker", "CMake"],
     "AI & ML Foundations": ["Machine Learning", "Neural networks", "Claude Code", "AI-assisted dev"],
     "Systems & Networking": ["Linux", "TCP/IP", "Grafana", "Zabbix"],
@@ -183,6 +184,83 @@ const SITE = {
           {
             challenge: "Matching Python's tie-breaking.",
             solution: "Python iterates sets of floors in hash-table order (for example {2,4,6,8} comes out as 8,2,4,6), which decides ties in the search. The port reproduces CPython's set order; it matches on every set in the 36 problems and on 3,000 random sets.",
+          },
+        ],
+      },
+    },
+    {
+      id: "phishing",
+      title: "Phishing Detector AWS: Monitored Cloud Deployment with Terraform",
+      short: "Phishing Detector AWS",
+      summary: "A phishing email detector in Python, deployed with Terraform on AWS behind a load balancer, with self-healing servers, a private database and CloudWatch monitoring.",
+      bullets: [
+        "Python detector with 31 rules in 5 groups (links, sender, wording, attachments, history) and an explainable risk score.",
+        "Deployed with Terraform: a load balancer, two EC2 servers in two availability zones, PostgreSQL on RDS and least-privilege IAM.",
+        "CloudWatch dashboard, central logs and email alarms; failover tested by killing a server while the site stayed up.",
+        "Used Claude Code for AI-assisted development, debugging, testing, and analysis.",
+      ],
+      tags: ["Python", "Flask", "AWS", "Terraform", "CloudWatch", "PostgreSQL"],
+      github: "https://github.com/YehonatanAbramovitch/Phishing-Detector-AWS",
+      demo: "",
+      images: [
+        { src: "images/phishing-1-scan-result.jpg", caption: "Web app: a scan result with the risk score and every finding explained" },
+        { src: "images/phishing-2-dashboard-health.jpg", caption: "CloudWatch dashboard: server health, request count and responses by code" },
+        { src: "images/phishing-3-dashboard-resources.jpg", caption: "CPU, memory, disk and database graphs, with the latest app log lines" },
+        { src: "images/phishing-4-log-streams.jpg", caption: "Central logs: set-up, app and access streams for every server" },
+        { src: "images/phishing-6-cli.jpg", caption: "Command-line report for a phishing sample" },
+        { src: "images/phishing-7-terraform-apply.jpg", caption: "One Terraform apply creates the whole app layer: 41 resources" },
+      ],
+      details: {
+        meta: ["Solo project", "Python + AWS + Terraform", "About $1.5 total AWS cost"],
+        problem: "Phishing emails are one of the most common ways attackers get in, and a detector is only useful if it stays available. The goal was to build a detector that explains why an email looks suspicious, and to run it like a production service: on AWS, defined as code, able to survive a server failure, and monitored so that problems are seen before users report them, while keeping the cost close to zero.",
+        solution: "The detector parses an email (raw text or .eml), runs five groups of checks and sums their points into a score from 0 to 100: from 30 the email is suspicious, from 60 it is likely phishing. Each rule has a level based on how likely a legitimate email is to contain it. Senders and link domains of past phishing emails are remembered and raise the score of new emails from them. It runs as a command-line tool and as a Flask web app. On AWS, an Application Load Balancer spreads requests across two EC2 servers in two availability zones, an Auto Scaling group replaces any server that fails its health check, and the scan history lives in a private PostgreSQL database on RDS. Everything is created with Terraform.",
+        architecture: {
+          text: "Security groups form rings: the internet reaches only the load balancer on port 80, the load balancer reaches only the servers on port 8000, and only the servers reach the database on port 5432. Terraform is split in two: base (network, database, logs and alerts) is created once and kept, and app (load balancer, servers, code bucket, permissions and monitoring: 41 resources) is deployed and destroyed in every session.",
+          layers: [
+            [
+              { name: "Application Load Balancer", tech: "AWS ALB", note: "port 80 · health check /health" },
+            ],
+            [
+              { name: "EC2 server · zone A", tech: "gunicorn · Flask · systemd", note: "Auto Scaling group" },
+              { name: "EC2 server · zone B", tech: "gunicorn · Flask · systemd", note: "Auto Scaling group" },
+            ],
+            [
+              { name: "RDS PostgreSQL", tech: "PostgreSQL 16 · private subnets", note: "scan history · encrypted" },
+              { name: "CloudWatch", tech: "agent · dashboard · alarms", note: "metrics, logs, email alerts" },
+            ],
+          ],
+        },
+        features: [
+          "Detects mismatched and disguised links, lookalike sender domains, failed SPF/DKIM/DMARC checks, pressure wording and risky attachments",
+          "Risk score from 0 to 100 with a verdict, where every finding says what was found and why it matters",
+          "History: senders and link domains of past phishing emails raise the score of new emails",
+          "Web app to upload or paste an email, plus a scan history page",
+          "Command-line tool with a full report, using the same detector as the web app",
+          "Each page shows which server answered, to prove that both servers share the load",
+          "CloudWatch dashboard: server health, CPU, memory and disk, requests, success vs failure, and the app logs",
+          "Email alarms when fewer than two servers are healthy or the app returns server errors",
+          "168 automated tests",
+        ],
+        challenges: [
+          {
+            challenge: "Keeping a two-server, load-balanced deployment almost free.",
+            solution: "Split Terraform into a kept base and an app layer that is destroyed after every session, so the hourly resources run only while they are used. Skipped the NAT Gateway, which alone would cost about $1 a day, and protected the servers with security groups instead. The database is stopped between sessions. The whole project cost about $1.5.",
+          },
+          {
+            challenge: "A database outage should not take the whole site down.",
+            solution: "The /health check tests only the app, not the database, so a database problem never makes the load balancer drop both servers. Without the database, scans still work and show a warning, only the history is missing. Each request opens a fresh connection, so when the database comes back the history returns by itself, with no restart. I tested it by running the site with the database stopped.",
+          },
+          {
+            challenge: "Proving that the self-healing actually works.",
+            solution: "Terminated a running server on purpose. The load balancer moved all traffic to the other server, the Auto Scaling group launched a replacement after 33 seconds, it was healthy about two minutes later, and the alarm and recovery emails arrived on time. Users saw at most two failed requests. Killing only the app process was handled by systemd, which restarted it in 3 seconds.",
+          },
+          {
+            challenge: "Server access without SSH keys or secrets in the code.",
+            solution: "No port 22 is open: shell access goes through AWS Systems Manager Session Manager. Terraform generates the database password and stores it encrypted in Parameter Store. Each server's role may read only that one parameter and the app's own code in S3, and send metrics and logs. Nothing else.",
+          },
+          {
+            challenge: "Logs and alerts that survive a teardown.",
+            solution: "At first the log group and the alert email subscription lived in the app layer, so every teardown deleted the logs and every deploy asked to confirm the email again. Moving both to the base layer fixed it: the history of every session stays, and alerts work right after a deploy.",
           },
         ],
       },
