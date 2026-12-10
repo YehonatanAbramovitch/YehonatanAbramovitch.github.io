@@ -24,10 +24,9 @@ const SITE = {
   skills: {
     "Languages": ["Python", "C++", "C", "Java", "JavaScript"],
     "Software & Web": ["React", "Node.js/Express", "Flask", "REST APIs", "MongoDB", "PostgreSQL", "JWT", "OOP"],
-    "Cloud & Infrastructure": ["AWS", "Terraform", "CloudWatch"],
+    "Cloud, Systems & Monitoring": ["AWS", "Terraform", "CloudWatch", "Linux", "TCP/IP", "Grafana", "Zabbix"],
     "Development": ["Data Structures & Algorithms", "Git", "Docker", "CMake"],
     "AI & ML Foundations": ["Machine Learning", "Neural networks", "Claude Code", "AI-assisted dev"],
-    "Systems & Networking": ["Linux", "TCP/IP", "Grafana", "Zabbix"],
   },
 
   projects: [
